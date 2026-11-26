@@ -4,6 +4,26 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0]
+
+### Added
+
+- The `domainFields` block of `plugin.json`, so a host built on SDK 3.17.0 can ask for the extra registrant fields and
+  validate them before an order: for `.ru`, `.su` and `.рф` the Russian name, passport and birth date of a person, and the
+  Russian name, INN (10 or 12 digits), legal address and city of an organisation, with `kpp` and `ogrn` optional; for `.us`
+  the purpose and the category; for `.pro` the profession; for `.lv` and `.ro` the optional registration number, VAT
+  number and type of the holder; for `.kz` the region, city and street of the server and the purpose; for `.jobs` the
+  company website, industry, association membership, job title and administrative flag. The fields apply to a
+  registration, a transfer and a change of contacts, and their texts are in English, Russian and Armenian.
+- A test that keeps the declared fields and the attribute check of the plugin in step for every declared zone and holder.
+
+### Changed
+
+- The birth date arrives as `yyyy-MM-dd` and is sent to REG.RU as `DD.MM.YYYY`. A birth date that is not in the first
+  format goes on unchanged.
+- Built on SDK 3.17.0, so the plugin needs Hostpanel 0.11.0 or later.
+- The zones `.сайт`, `.онлайн` and `.es`, which take fields for each role, stay undeclared and are refused as before.
+
 ## [1.0.0]
 
 ### Added

@@ -1,6 +1,4 @@
 using System.Buffers.Binary;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Hostpanel.Sdk.Plugins.Enums;
 using Hostpanel.Sdk.Plugins.Manifest;
@@ -12,20 +10,12 @@ using Innovayse.Hostpanel.Plugins.RegRu.Tests.Support;
 namespace Innovayse.Hostpanel.Plugins.RegRu.Tests;
 
 /// <summary>
-/// Tests for <c>plugin.json</c>, read the way the host reads it: the SDK's <see cref="PluginManifest"/> with
-/// case-insensitive names and camel case enum names. They pin what an installation relies on: the plugin id, the type,
-/// the capabilities that must agree with the interfaces the class implements, and the setting keys that stored values
-/// refer to.
+/// Tests for <c>plugin.json</c>, read the way the host reads it (<see cref="ManifestReader"/>). They pin what an
+/// installation relies on: the plugin id, the type, the capabilities that must agree with the interfaces the class
+/// implements, and the setting keys that stored values refer to.
 /// </summary>
 public sealed partial class PluginManifestTests
 {
-    /// <summary>The JSON options the host deserialises manifests with.</summary>
-    private static readonly JsonSerializerOptions HostJsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
-    };
-
     /// <summary>The locales every manifest text must exist in.</summary>
     private static readonly string[] RequiredLocales = ["en", "ru", "hy"];
 
@@ -47,27 +37,20 @@ public sealed partial class PluginManifestTests
         return ((string?)pin.Attribute("Version")).Present().Trim('[', ']');
     }
 
-    /// <summary>Reads the manifest that ships with the plugin.</summary>
-    /// <returns>The parsed manifest.</returns>
-    private static PluginManifest ReadManifest()
-    {
-        return JsonSerializer.Deserialize<PluginManifest>(PluginFiles.ReadManifestText(), HostJsonOptions).Present();
-    }
-
     /// <summary>
     /// The id, the type, the owner and the manifest version are the ones the installation is built on.
     /// </summary>
     [Fact]
     public void Manifest_IsAVersion2RegistrarPluginOwnedByInnovayse()
     {
-        var manifest = ReadManifest();
+        var manifest = ManifestReader.Read();
 
         manifest.ManifestVersion.Should().Be(2);
         manifest.Id.Should().Be("regru", "stored settings refer to this id");
         manifest.Id.Should().Be(RegRuRegistrarPlugin.PluginId);
         manifest.Type.Should().Be(PluginType.Registrar);
         manifest.Author.Should().Be("Innovayse");
-        manifest.Version.Should().Be("1.0.0");
+        manifest.Version.Should().Be("1.1.0");
         manifest.SdkVersion.Should().Be("1.0", "the host accepts exactly this manifest level today");
     }
 
@@ -75,7 +58,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Manifest_VersionEqualsTheAssemblyVersion()
     {
-        var manifest = ReadManifest();
+        var manifest = ManifestReader.Read();
         var assemblyVersion = typeof(RegRuRegistrarPlugin).Assembly.GetName().Version.Present();
 
         manifest.Version.Should().Be($"{assemblyVersion.Major}.{assemblyVersion.Minor}.{assemblyVersion.Build}");
@@ -87,7 +70,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Manifest_EntryPointIsARegistrarOperationsPluginInThePluginAssembly()
     {
-        var manifest = ReadManifest();
+        var manifest = ManifestReader.Read();
 
         var entry = typeof(RegRuRegistrarPlugin).Assembly.GetType(manifest.EntryPoint, throwOnError: false).Present();
 
@@ -103,7 +86,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Manifest_CapabilitiesAgreeWithTheImplementedInterfaces()
     {
-        var capabilities = ReadManifest().Capabilities;
+        var capabilities = ManifestReader.Read().Capabilities;
         var plugin = typeof(RegRuRegistrarPlugin);
 
         capabilities.Should().BeEquivalentTo(
@@ -137,13 +120,13 @@ public sealed partial class PluginManifestTests
     }
 
     /// <summary>
-    /// The plugin is built on SDK 3.16.0, which Hostpanel first ships in 0.10.0, so the manifest asks for that host:
+    /// The plugin is built on SDK 3.17.0, which Hostpanel first ships in 0.11.0, so the manifest asks for that host:
     /// an older one cannot load the package, and the marketplace refuses a minimum below the host that ships the SDK.
     /// </summary>
     [Fact]
     public void Manifest_AsksForTheFirstHostThatShipsItsSdk()
     {
-        ReadManifest().MinHostVersion.Should().Be("0.10.0");
+        ManifestReader.Read().MinHostVersion.Should().Be("0.11.0");
     }
 
     /// <summary>
@@ -155,9 +138,9 @@ public sealed partial class PluginManifestTests
     {
         var sdk = typeof(IRegistrarPlugin).Assembly.GetName().Version.Present();
 
-        ReadManifest().SdkPackageVersion.Should().Be($"{sdk.Major}.{sdk.Minor}.{sdk.Build}");
-        ReadManifest().SdkPackageVersion.Should().Be(PinnedSdkVersion());
-        ReadManifest().SdkPackageVersion.Should().Be("3.16.0");
+        ManifestReader.Read().SdkPackageVersion.Should().Be($"{sdk.Major}.{sdk.Minor}.{sdk.Build}");
+        ManifestReader.Read().SdkPackageVersion.Should().Be(PinnedSdkVersion());
+        ManifestReader.Read().SdkPackageVersion.Should().Be("3.17.0");
     }
 
     /// <summary>
@@ -167,7 +150,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void StatusDetails_AreKeysDefinedInEveryLanguage()
     {
-        var locales = ReadManifest().Locales;
+        var locales = ManifestReader.Read().Locales;
         string[] details =
         [
             RegRuStatusReports.Connected,
@@ -188,7 +171,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Settings_AreTheStoredKeysAndTyped()
     {
-        var manifest = ReadManifest();
+        var manifest = ManifestReader.Read();
 
         manifest.Fields.Should().BeEmpty();
         manifest.Settings.Select(setting => setting.Key).Should().Equal(StoredSettingKeys);
@@ -204,7 +187,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Settings_RequireTheLoginAndThePassword_AndOfferNoTestMode()
     {
-        var manifest = ReadManifest();
+        var manifest = ManifestReader.Read();
 
         manifest.Settings.Where(setting => setting.Required).Select(setting => setting.Key)
             .Should().Equal("username", "password");
@@ -220,7 +203,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void PasswordSetting_ExplainsTheAllowedAddressesInEveryLanguage()
     {
-        var locales = ReadManifest().Locales;
+        var locales = ManifestReader.Read().Locales;
 
         foreach (var locale in RequiredLocales)
         {
@@ -237,7 +220,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Settings_DeclareTheConnectionRoleOfEverySetting()
     {
-        var roles = ReadManifest().Settings.ToDictionary(setting => setting.Key, setting => setting.ConnectionRole);
+        var roles = ManifestReader.Read().Settings.ToDictionary(setting => setting.Key, setting => setting.ConnectionRole);
 
         roles.Should().Equal(new Dictionary<string, RegistrarConnectionRole?>
         {
@@ -251,7 +234,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Locales_DefineTheSameKeysInEveryLanguage()
     {
-        var locales = ReadManifest().Locales;
+        var locales = ManifestReader.Read().Locales;
 
         locales.Keys.Should().BeEquivalentTo(RequiredLocales);
         foreach (var locale in RequiredLocales)
@@ -265,7 +248,7 @@ public sealed partial class PluginManifestTests
     [Fact]
     public void Settings_TextKeysExistInTheEnglishLocale()
     {
-        var manifest = ReadManifest();
+        var manifest = ManifestReader.Read();
         var english = manifest.Locales["en"];
 
         foreach (var setting in manifest.GetSettings())

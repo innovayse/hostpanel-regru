@@ -58,10 +58,7 @@ internal static class RegRuContactMapper
             AddRole(fields, RolePrefixes[index], contacts[index]);
         }
 
-        foreach (var (name, value) in attributes)
-        {
-            Put(fields, name, value);
-        }
+        AddAttributes(fields, attributes);
 
         return fields;
     }
@@ -107,12 +104,20 @@ internal static class RegRuContactMapper
         Put(fields, "phone", registrant.Phone);
         Put(fields, "e_mail", registrant.Email);
         Put(fields, "country", registrant.Country);
-        foreach (var (name, value) in attributes)
-        {
-            Put(fields, name, value);
-        }
+        AddAttributes(fields, attributes);
 
         return fields;
+    }
+
+    /// <summary>Adds the extended attributes the host sent, each in the text REG.RU takes.</summary>
+    /// <param name="fields">The fields so far.</param>
+    /// <param name="attributes">The attributes, already checked against the zone.</param>
+    private static void AddAttributes(Dictionary<string, string> fields, IReadOnlyDictionary<string, string> attributes)
+    {
+        foreach (var (name, value) in attributes)
+        {
+            Put(fields, name, RegRuExtendedAttributes.ToWireValue(name, value));
+        }
     }
 
     /// <summary>Joins the street address of a contact: its first line, then the second when there is one.</summary>

@@ -43,12 +43,12 @@ public static class RegRuSamples
         "0010",
         "AM");
 
-    /// <summary>Gets the attributes a Russian zone asks of a person. Invented.</summary>
+    /// <summary>Gets the attributes a Russian zone asks of a person, the birth date as the host sends it. Invented.</summary>
     public static IReadOnlyDictionary<string, string> PersonAttributes { get; } = new Dictionary<string, string>
     {
         ["person_r"] = "Акопян Ани Арамовна",
         ["passport"] = "34 02 651241 выдан отделением 30.01.2011",
-        ["birth_date"] = "07.11.1980",
+        ["birth_date"] = "1980-11-07",
     };
 
     /// <summary>Builds the account the stand-in accepts: the login and the password.</summary>

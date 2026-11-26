@@ -1,9 +1,9 @@
 {
-  "sdkPackageVersion": "3.16.0",
+  "sdkPackageVersion": "3.17.0",
   "manifestVersion": 2,
   "id": "regru",
   "name": "REG.RU",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Innovayse",
   "description": "REG.RU domain registrar: availability, registration, transfer and its cancelling, renewal, auto-renew, WHOIS privacy, contacts, nameservers and nameserver hosts, DNS, DNSSEC, prices, name suggestions, balance, WHOIS, domain list.",
   "type": "Registrar",
@@ -14,7 +14,7 @@
   "entryPoint": "Innovayse.Hostpanel.Plugins.RegRu.Application.RegRuRegistrarPlugin",
   "sdkVersion": "1.0",
   "license": "AGPL-3.0-or-later",
-  "minHostVersion": "0.10.0",
+  "minHostVersion": "0.11.0",
   "permissions": [],
   "documentationUrl": "https://github.com/innovayse/hostpanel-regru#readme",
   "supportUrl": "https://github.com/innovayse/hostpanel-regru/issues",
@@ -56,6 +56,314 @@
       "placeholder": "https://api.reg.ru/api/regru2"
     }
   ],
+  "domainFields": [
+    {
+      "zones": [
+        "ru",
+        "su",
+        "xn--p1ai"
+      ],
+      "holder": "individual",
+      "operations": "register, transfer, contactChange",
+      "fields": [
+        {
+          "key": "person_r",
+          "label": "domain.personR",
+          "type": "text",
+          "required": true,
+          "description": "domain.personR.help"
+        },
+        {
+          "key": "passport",
+          "label": "domain.passport",
+          "type": "text",
+          "required": true,
+          "description": "domain.passport.help"
+        },
+        {
+          "key": "birth_date",
+          "label": "domain.birthDate",
+          "type": "date",
+          "required": true
+        }
+      ]
+    },
+    {
+      "zones": [
+        "ru",
+        "su",
+        "xn--p1ai"
+      ],
+      "holder": "organization",
+      "operations": "register, transfer, contactChange",
+      "fields": [
+        {
+          "key": "org_r",
+          "label": "domain.orgR",
+          "type": "text",
+          "required": true,
+          "description": "domain.orgR.help"
+        },
+        {
+          "key": "code",
+          "label": "domain.code",
+          "type": "text",
+          "required": true,
+          "description": "domain.code.help",
+          "pattern": "\\d{10}|\\d{12}"
+        },
+        {
+          "key": "address_r",
+          "label": "domain.addressR",
+          "type": "text",
+          "required": true,
+          "description": "domain.addressR.help"
+        },
+        {
+          "key": "address_r_city",
+          "label": "domain.addressRCity",
+          "type": "text",
+          "required": true,
+          "description": "domain.addressRCity.help"
+        },
+        {
+          "key": "kpp",
+          "label": "domain.kpp",
+          "type": "text",
+          "required": false,
+          "description": "domain.kpp.help"
+        },
+        {
+          "key": "ogrn",
+          "label": "domain.ogrn",
+          "type": "text",
+          "required": false,
+          "description": "domain.ogrn.help"
+        }
+      ]
+    },
+    {
+      "zones": [
+        "us"
+      ],
+      "holder": "any",
+      "operations": "register, transfer, contactChange",
+      "fields": [
+        {
+          "key": "RselnexusAppPurpose",
+          "label": "domain.usPurpose",
+          "type": "select",
+          "required": true,
+          "description": "domain.usPurpose.help",
+          "options": [
+            {
+              "value": "P1",
+              "label": "domain.usPurpose.p1"
+            },
+            {
+              "value": "P2",
+              "label": "domain.usPurpose.p2"
+            },
+            {
+              "value": "P3",
+              "label": "domain.usPurpose.p3"
+            },
+            {
+              "value": "P4",
+              "label": "domain.usPurpose.p4"
+            },
+            {
+              "value": "P5",
+              "label": "domain.usPurpose.p5"
+            }
+          ]
+        },
+        {
+          "key": "RselnexusCategory",
+          "label": "domain.usCategory",
+          "type": "select",
+          "required": true,
+          "description": "domain.usCategory.help",
+          "options": [
+            {
+              "value": "C11",
+              "label": "domain.usCategory.c11"
+            },
+            {
+              "value": "C12",
+              "label": "domain.usCategory.c12"
+            },
+            {
+              "value": "C21",
+              "label": "domain.usCategory.c21"
+            },
+            {
+              "value": "C31",
+              "label": "domain.usCategory.c31"
+            },
+            {
+              "value": "C32",
+              "label": "domain.usCategory.c32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "pro"
+      ],
+      "holder": "any",
+      "operations": "register, transfer, contactChange",
+      "fields": [
+        {
+          "key": "pro_profession",
+          "label": "domain.profession",
+          "type": "text",
+          "required": true,
+          "description": "domain.profession.help"
+        }
+      ]
+    },
+    {
+      "zones": [
+        "lv",
+        "ro"
+      ],
+      "holder": "any",
+      "operations": "register, transfer, contactChange",
+      "fields": [
+        {
+          "key": "idnumber",
+          "label": "domain.idNumber",
+          "type": "text",
+          "required": false,
+          "description": "domain.idNumber.help"
+        },
+        {
+          "key": "vatid",
+          "label": "domain.vatId",
+          "type": "text",
+          "required": false,
+          "description": "domain.vatId.help"
+        },
+        {
+          "key": "registrant_type",
+          "label": "domain.holderType",
+          "type": "select",
+          "required": false,
+          "description": "domain.holderType.help",
+          "options": [
+            {
+              "value": "individual",
+              "label": "domain.holderType.individual"
+            },
+            {
+              "value": "organization",
+              "label": "domain.holderType.organization"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "zones": [
+        "kz"
+      ],
+      "holder": "any",
+      "operations": "register, transfer, contactChange",
+      "fields": [
+        {
+          "key": "srvloc_state",
+          "label": "domain.serverRegion",
+          "type": "text",
+          "required": true,
+          "description": "domain.serverRegion.help"
+        },
+        {
+          "key": "srvloc_city",
+          "label": "domain.serverCity",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "srvloc_street",
+          "label": "domain.serverStreet",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "reg_purpose",
+          "label": "domain.regPurpose",
+          "type": "textarea",
+          "required": true,
+          "description": "domain.regPurpose.help"
+        }
+      ]
+    },
+    {
+      "zones": [
+        "jobs"
+      ],
+      "holder": "any",
+      "operations": "register, transfer, contactChange",
+      "fields": [
+        {
+          "key": "company_url",
+          "label": "domain.companyUrl",
+          "type": "url",
+          "required": true,
+          "description": "domain.companyUrl.help"
+        },
+        {
+          "key": "ind_classification",
+          "label": "domain.industry",
+          "type": "text",
+          "required": true,
+          "description": "domain.industry.help"
+        },
+        {
+          "key": "hra_name",
+          "label": "domain.hraMember",
+          "type": "select",
+          "required": true,
+          "options": [
+            {
+              "value": "yes",
+              "label": "domain.yes"
+            },
+            {
+              "value": "no",
+              "label": "domain.no"
+            }
+          ]
+        },
+        {
+          "key": "job_title",
+          "label": "domain.jobTitle",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "admin_type",
+          "label": "domain.adminType",
+          "type": "select",
+          "required": true,
+          "description": "domain.adminType.help",
+          "options": [
+            {
+              "value": "0",
+              "label": "domain.no"
+            },
+            {
+              "value": "1",
+              "label": "domain.yes"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "locales": {
     "en": {
       "setting.username": "Account login",
@@ -69,7 +377,64 @@
       "status.credentialRefused": "REG.RU refused the login or the password. Check them against the REG.RU account.",
       "status.addressNotAllowed": "REG.RU refused the address of this server. Add it to the allowed addresses in the API settings of the REG.RU account.",
       "status.accountNotPermitted": "REG.RU does not let this account use the API: the account or its API access is blocked. Contact REG.RU support.",
-      "status.unreachable": "REG.RU could not be reached or gave an answer the plugin cannot read."
+      "status.unreachable": "REG.RU could not be reached or gave an answer the plugin cannot read.",
+      "domain.personR": "Full name in Russian",
+      "domain.personR.help": "The holder's surname, name and patronymic in Cyrillic, as in the passport.",
+      "domain.passport": "Passport",
+      "domain.passport.help": "Series and number, then the issuing authority and the date of issue, for example: 34 02 651241 issued by the department 30.01.2011.",
+      "domain.birthDate": "Date of birth",
+      "domain.orgR": "Organization name in Russian",
+      "domain.orgR.help": "The full legal name in Cyrillic, as in the state register.",
+      "domain.code": "Tax ID (INN)",
+      "domain.code.help": "The INN of the organization: 10 digits, or 12 digits for a sole proprietor.",
+      "domain.addressR": "Legal address in Russian",
+      "domain.addressR.help": "The legal address in Cyrillic, starting with the postal code, for example: 119002, Moscow, Primernaya st., 1.",
+      "domain.addressRCity": "City of the legal address",
+      "domain.addressRCity.help": "The city of the legal address in Cyrillic.",
+      "domain.kpp": "Registration reason code (KPP)",
+      "domain.kpp.help": "Optional. A sole proprietor has none.",
+      "domain.ogrn": "State registration number (OGRN)",
+      "domain.ogrn.help": "Optional.",
+      "domain.usPurpose": "Purpose of the domain",
+      "domain.usPurpose.help": "The registry of .us asks what the domain is used for.",
+      "domain.usPurpose.p1": "Business use for profit",
+      "domain.usPurpose.p2": "Non-profit business, club, association or religious organization",
+      "domain.usPurpose.p3": "Personal use",
+      "domain.usPurpose.p4": "Educational purposes",
+      "domain.usPurpose.p5": "Government purposes",
+      "domain.usCategory": "Nexus category of the holder",
+      "domain.usCategory.help": "The .us registry requires a holder with a link to the United States.",
+      "domain.usCategory.c11": "Citizen of the United States",
+      "domain.usCategory.c12": "Permanent resident of the United States",
+      "domain.usCategory.c21": "Organization or company formed in the United States",
+      "domain.usCategory.c31": "Foreign organization with a bona fide office in the United States",
+      "domain.usCategory.c32": "Foreign organization with regular activity in the United States",
+      "domain.profession": "Profession",
+      "domain.profession.help": "The profession of the holder of a .pro domain.",
+      "domain.idNumber": "Registration number",
+      "domain.idNumber.help": "Optional. The personal or company registration number of the holder.",
+      "domain.vatId": "VAT number",
+      "domain.vatId.help": "Optional.",
+      "domain.holderType": "Type of the holder",
+      "domain.holderType.help": "Optional.",
+      "domain.holderType.individual": "Individual",
+      "domain.holderType.organization": "Organization",
+      "domain.serverRegion": "Region of the server",
+      "domain.serverRegion.help": "Where the server of the domain is located.",
+      "domain.serverCity": "City of the server",
+      "domain.serverStreet": "Street address of the server",
+      "domain.regPurpose": "Purpose of the registration",
+      "domain.regPurpose.help": "Describe what the domain is for.",
+      "domain.companyUrl": "Company website",
+      "domain.companyUrl.help": "The address of the website of the company, starting with https://.",
+      "domain.industry": "Industry classification",
+      "domain.industry.help": "The industry code of the company that the .jobs registry asks for.",
+      "domain.hraMember": "Member of the Human Resource Association",
+      "domain.jobTitle": "Job title",
+      "domain.adminType": "Administrative contact",
+      "domain.adminType.help": "Whether the contact acts as the administrative contact of the company.",
+      "domain.yes": "Yes",
+      "domain.no": "No"
     },
     "ru": {
       "setting.username": "Логин аккаунта",
@@ -83,7 +448,64 @@
       "status.credentialRefused": "REG.RU отклонил логин или пароль. Сверьте их с аккаунтом REG.RU.",
       "status.addressNotAllowed": "REG.RU отклонил адрес этого сервера. Добавьте его в разрешённые адреса в настройках API аккаунта REG.RU.",
       "status.accountNotPermitted": "REG.RU не разрешает этому аккаунту работать с API: аккаунт или доступ к API заблокирован. Обратитесь в поддержку REG.RU.",
-      "status.unreachable": "REG.RU недоступен или дал ответ, который плагин не может прочитать."
+      "status.unreachable": "REG.RU недоступен или дал ответ, который плагин не может прочитать.",
+      "domain.personR": "ФИО на русском",
+      "domain.personR.help": "Фамилия, имя и отчество владельца кириллицей, как в паспорте.",
+      "domain.passport": "Паспорт",
+      "domain.passport.help": "Серия и номер, затем кем и когда выдан, например: 34 02 651241 выдан отделением 30.01.2011.",
+      "domain.birthDate": "Дата рождения",
+      "domain.orgR": "Название организации на русском",
+      "domain.orgR.help": "Полное юридическое название кириллицей, как в государственном реестре.",
+      "domain.code": "ИНН",
+      "domain.code.help": "ИНН организации: 10 цифр, у индивидуального предпринимателя 12 цифр.",
+      "domain.addressR": "Юридический адрес на русском",
+      "domain.addressR.help": "Юридический адрес кириллицей, начиная с почтового индекса, например: 119002, Москва, ул. Примерная, 1.",
+      "domain.addressRCity": "Город юридического адреса",
+      "domain.addressRCity.help": "Город юридического адреса кириллицей.",
+      "domain.kpp": "КПП",
+      "domain.kpp.help": "Необязательно. У индивидуального предпринимателя КПП нет.",
+      "domain.ogrn": "ОГРН",
+      "domain.ogrn.help": "Необязательно.",
+      "domain.usPurpose": "Назначение домена",
+      "domain.usPurpose.help": "Реестр .us спрашивает, для чего используется домен.",
+      "domain.usPurpose.p1": "Коммерческое использование",
+      "domain.usPurpose.p2": "Некоммерческая организация, клуб, ассоциация или религиозная организация",
+      "domain.usPurpose.p3": "Личное использование",
+      "domain.usPurpose.p4": "Образовательные цели",
+      "domain.usPurpose.p5": "Государственные цели",
+      "domain.usCategory": "Категория владельца (nexus)",
+      "domain.usCategory.help": "Реестр .us требует, чтобы у владельца была связь с США.",
+      "domain.usCategory.c11": "Гражданин США",
+      "domain.usCategory.c12": "Постоянный резидент США",
+      "domain.usCategory.c21": "Организация или компания, созданная в США",
+      "domain.usCategory.c31": "Иностранная организация с настоящим офисом в США",
+      "domain.usCategory.c32": "Иностранная организация с регулярной деятельностью в США",
+      "domain.profession": "Профессия",
+      "domain.profession.help": "Профессия владельца домена .pro.",
+      "domain.idNumber": "Регистрационный номер",
+      "domain.idNumber.help": "Необязательно. Личный или регистрационный номер компании владельца.",
+      "domain.vatId": "Номер плательщика НДС",
+      "domain.vatId.help": "Необязательно.",
+      "domain.holderType": "Тип владельца",
+      "domain.holderType.help": "Необязательно.",
+      "domain.holderType.individual": "Физическое лицо",
+      "domain.holderType.organization": "Организация",
+      "domain.serverRegion": "Область (регион) сервера",
+      "domain.serverRegion.help": "Где находится сервер домена.",
+      "domain.serverCity": "Город сервера",
+      "domain.serverStreet": "Адрес сервера (улица)",
+      "domain.regPurpose": "Цель регистрации",
+      "domain.regPurpose.help": "Опишите, для чего нужен домен.",
+      "domain.companyUrl": "Сайт компании",
+      "domain.companyUrl.help": "Адрес сайта компании, начиная с https://.",
+      "domain.industry": "Отраслевая классификация",
+      "domain.industry.help": "Код отрасли компании, который запрашивает реестр .jobs.",
+      "domain.hraMember": "Член Human Resource Association",
+      "domain.jobTitle": "Должность",
+      "domain.adminType": "Административный контакт",
+      "domain.adminType.help": "Выступает ли контакт административным контактом компании.",
+      "domain.yes": "Да",
+      "domain.no": "Нет"
     },
     "hy": {
       "setting.username": "Հաշվի մուտքանուն",
@@ -97,7 +519,64 @@
       "status.credentialRefused": "REG.RU-ն մերժեց մուտքանունը կամ գաղտնաբառը։ Ստուգեք դրանք REG.RU հաշվում։",
       "status.addressNotAllowed": "REG.RU-ն մերժեց այս սերվերի հասցեն։ Ավելացրեք այն REG.RU հաշվի API կարգավորումների թույլատրված հասցեների մեջ։",
       "status.accountNotPermitted": "REG.RU-ն թույլ չի տալիս այս հաշվին օգտագործել API-ն. հաշիվը կամ API-ի հասանելիությունը արգելափակված է։ Դիմեք REG.RU-ի աջակցությանը։",
-      "status.unreachable": "REG.RU-ին հնարավոր չէ միանալ, կամ նրա պատասխանը plugin-ը չի կարող կարդալ։"
+      "status.unreachable": "REG.RU-ին հնարավոր չէ միանալ, կամ նրա պատասխանը plugin-ը չի կարող կարդալ։",
+      "domain.personR": "Լրիվ անունը ռուսերեն",
+      "domain.personR.help": "Սեփականատիրոջ ազգանունը, անունը և հայրանունը կիրիլիցայով, ինչպես անձնագրում։",
+      "domain.passport": "Անձնագիր",
+      "domain.passport.help": "Սերիան և համարը, ապա ում կողմից և երբ է տրվել, օրինակ՝ 34 02 651241 выдан отделением 30.01.2011։",
+      "domain.birthDate": "Ծննդյան ամսաթիվ",
+      "domain.orgR": "Կազմակերպության անվանումը ռուսերեն",
+      "domain.orgR.help": "Լրիվ իրավաբանական անվանումը կիրիլիցայով, ինչպես պետական ռեեստրում։",
+      "domain.code": "Հարկ վճարողի համար (ИНН)",
+      "domain.code.help": "Կազմակերպության ИНН-ը՝ 10 թվանշան, անհատ ձեռնարկատիրոջ համար՝ 12 թվանշան։",
+      "domain.addressR": "Իրավաբանական հասցեն ռուսերեն",
+      "domain.addressR.help": "Իրավաբանական հասցեն կիրիլիցայով՝ սկսած փոստային ինդեքսից, օրինակ՝ 119002, Москва, ул. Примерная, 1։",
+      "domain.addressRCity": "Իրավաբանական հասցեի քաղաքը",
+      "domain.addressRCity.help": "Իրավաբանական հասցեի քաղաքը կիրիլիցայով։",
+      "domain.kpp": "Հաշվառման պատճառի կոդ (КПП)",
+      "domain.kpp.help": "Ոչ պարտադիր։ Անհատ ձեռնարկատերը այն չունի։",
+      "domain.ogrn": "Պետական գրանցման համար (ОГРН)",
+      "domain.ogrn.help": "Ոչ պարտադիր։",
+      "domain.usPurpose": "Դոմենի նպատակը",
+      "domain.usPurpose.help": ".us ռեեստրը հարցնում է, թե ինչի համար է օգտագործվում դոմենը։",
+      "domain.usPurpose.p1": "Առևտրային օգտագործում",
+      "domain.usPurpose.p2": "Շահույթ չհետապնդող կազմակերպություն, ակումբ, միավորում կամ կրոնական կազմակերպություն",
+      "domain.usPurpose.p3": "Անձնական օգտագործում",
+      "domain.usPurpose.p4": "Կրթական նպատակներ",
+      "domain.usPurpose.p5": "Պետական նպատակներ",
+      "domain.usCategory": "Սեփականատիրոջ կատեգորիան (nexus)",
+      "domain.usCategory.help": ".us ռեեստրը պահանջում է, որ սեփականատերը կապ ունենա ԱՄՆ-ի հետ։",
+      "domain.usCategory.c11": "ԱՄՆ քաղաքացի",
+      "domain.usCategory.c12": "ԱՄՆ մշտական բնակիչ",
+      "domain.usCategory.c21": "ԱՄՆ-ում ստեղծված կազմակերպություն կամ ընկերություն",
+      "domain.usCategory.c31": "Օտարերկրյա կազմակերպություն՝ ԱՄՆ-ում իրական գրասենյակով",
+      "domain.usCategory.c32": "Օտարերկրյա կազմակերպություն՝ ԱՄՆ-ում կանոնավոր գործունեությամբ",
+      "domain.profession": "Մասնագիտություն",
+      "domain.profession.help": ".pro դոմենի սեփականատիրոջ մասնագիտությունը։",
+      "domain.idNumber": "Գրանցման համար",
+      "domain.idNumber.help": "Ոչ պարտադիր։ Սեփականատիրոջ անձնական կամ ընկերության գրանցման համարը։",
+      "domain.vatId": "ԱԱՀ վճարողի համար",
+      "domain.vatId.help": "Ոչ պարտադիր։",
+      "domain.holderType": "Սեփականատիրոջ տեսակը",
+      "domain.holderType.help": "Ոչ պարտադիր։",
+      "domain.holderType.individual": "Ֆիզիկական անձ",
+      "domain.holderType.organization": "Կազմակերպություն",
+      "domain.serverRegion": "Սերվերի մարզը",
+      "domain.serverRegion.help": "Որտեղ է գտնվում դոմենի սերվերը։",
+      "domain.serverCity": "Սերվերի քաղաքը",
+      "domain.serverStreet": "Սերվերի հասցեն (փողոց)",
+      "domain.regPurpose": "Գրանցման նպատակը",
+      "domain.regPurpose.help": "Նկարագրեք, թե ինչի համար է դոմենը։",
+      "domain.companyUrl": "Ընկերության կայքը",
+      "domain.companyUrl.help": "Ընկերության կայքի հասցեն՝ սկսած https://-ից։",
+      "domain.industry": "Ճյուղային դասակարգում",
+      "domain.industry.help": "Ընկերության ճյուղի կոդը, որը հարցնում է .jobs ռեեստրը։",
+      "domain.hraMember": "Human Resource Association-ի անդամ",
+      "domain.jobTitle": "Պաշտոն",
+      "domain.adminType": "Վարչական կոնտակտ",
+      "domain.adminType.help": "Արդյոք կոնտակտը հանդես է գալիս որպես ընկերության վարչական կոնտակտ։",
+      "domain.yes": "Այո",
+      "domain.no": "Ոչ"
     }
   }
 }
