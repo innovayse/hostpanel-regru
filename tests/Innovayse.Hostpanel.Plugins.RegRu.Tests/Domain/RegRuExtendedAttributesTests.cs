@@ -79,4 +79,21 @@ public sealed class RegRuExtendedAttributesTests
         RegRuExtendedAttributes.IsOrganization(RegRuSamples.Contact with { Organization = " " }).Should().BeFalse();
         RegRuExtendedAttributes.IsOrganization(RegRuSamples.Contact with { Organization = "Example LLC" }).Should().BeTrue();
     }
+
+    /// <summary>The birth date the host sends as <c>yyyy-MM-dd</c> is written the way REG.RU takes it.</summary>
+    [Fact]
+    public void ToWireValue_ForTheBirthDate_WritesDayMonthYear()
+    {
+        RegRuExtendedAttributes.ToWireValue("birth_date", "1980-11-07").Should().Be("07.11.1980");
+        RegRuExtendedAttributes.ToWireValue("birth_date", " 2001-02-03 ").Should().Be("03.02.2001");
+    }
+
+    /// <summary>A birth date that is not in the host's format, and every other attribute, go on as they are.</summary>
+    [Fact]
+    public void ToWireValue_ForAnythingElse_KeepsTheValue()
+    {
+        RegRuExtendedAttributes.ToWireValue("birth_date", "07.11.1980").Should().Be("07.11.1980");
+        RegRuExtendedAttributes.ToWireValue("birth_date", "1980-13-45").Should().Be("1980-13-45");
+        RegRuExtendedAttributes.ToWireValue("passport", "1980-11-07").Should().Be("1980-11-07");
+    }
 }

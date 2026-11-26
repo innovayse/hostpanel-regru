@@ -1,3 +1,4 @@
+using System.Globalization;
 using Hostpanel.Sdk.Plugins.Registrar;
 using Innovayse.Hostpanel.Plugins.RegRu.Domain.Enums;
 
@@ -12,8 +13,10 @@ namespace Innovayse.Hostpanel.Plugins.RegRu.Domain;
 /// Cyrillic name and address of each role), <c>.kz</c> (the address of the server and the purpose), <c>.jobs</c> (the
 /// company and the job) and <c>.es</c> (the legal form and the identification of each role). The host carries them in
 /// <see cref="RegistrarRegisterContext.ExtendedAttributes"/> under the names REG.RU gives them, and the plugin passes
-/// them on. Every other zone takes none, and an attribute that has no field is refused, never dropped: a domain
-/// registered without what the registry asked for is not what was ordered.
+/// them on. The same zones, holders and names are declared in the <c>domainFields</c> block of <c>plugin.json</c>, which
+/// is how the host knows what to ask for; a test keeps the two in step. Every other zone takes none, and an attribute
+/// that has no field is refused, never dropped: a domain registered without what the registry asked for is not what was
+/// ordered.
 /// </summary>
 public static class RegRuExtendedAttributes
 {
@@ -23,7 +26,7 @@ public static class RegRuExtendedAttributes
     /// <summary>The passport of a person, with the date and place of issue as REG.RU writes it.</summary>
     public const string Passport = "passport";
 
-    /// <summary>The birth date of a person, written <c>DD.MM.YYYY</c>.</summary>
+    /// <summary>The birth date of a person. The host sends <c>yyyy-MM-dd</c>, and REG.RU takes <c>DD.MM.YYYY</c>, see <see cref="ToWireValue"/>.</summary>
     public const string BirthDate = "birth_date";
 
     /// <summary>The name of an organisation in Russian.</summary>
@@ -89,6 +92,12 @@ public static class RegRuExtendedAttributes
     /// <summary>Whether the contact of a <c>.jobs</c> domain is administrative: <c>0</c> or <c>1</c>.</summary>
     public const string AdministrativeContact = "admin_type";
 
+    /// <summary>The format the host writes a date in, as the SDK declares it for a date field.</summary>
+    private const string HostDateFormat = "yyyy-MM-dd";
+
+    /// <summary>The format REG.RU takes a birth date in.</summary>
+    private const string RegistryDateFormat = "dd.MM.yyyy";
+
     /// <summary>The prefixes of the four roles of an international zone: owner, administrator, technical and billing.</summary>
     private static readonly string[] RolePrefixes = ["o", "a", "t", "b"];
 
@@ -149,6 +158,26 @@ public static class RegRuExtendedAttributes
         }
 
         return rule.IsCompleteIn(attributes) ? RegRuAttributeCheck.Accepted : RegRuAttributeCheck.Incomplete;
+    }
+
+    /// <summary>
+    /// Turns the value of an attribute into the text REG.RU takes. A date field reaches the plugin as <c>yyyy-MM-dd</c>,
+    /// and REG.RU wants the birth date as <c>DD.MM.YYYY</c>; every other value, and a birth date that is not in the
+    /// host's format (one already written the way REG.RU takes it), goes on as it is, because REG.RU is the one that
+    /// checks the value.
+    /// </summary>
+    /// <param name="name">The name of the attribute.</param>
+    /// <param name="value">The value the host sent.</param>
+    /// <returns>The value to send to REG.RU.</returns>
+    public static string ToWireValue(string name, string value)
+    {
+        if (name == BirthDate
+            && DateOnly.TryParseExact(value.Trim(), HostDateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+        {
+            return date.ToString(RegistryDateFormat, CultureInfo.InvariantCulture);
+        }
+
+        return value;
     }
 
     /// <summary>Tells whether the registrant is an organisation rather than a person.</summary>

@@ -7,7 +7,7 @@
 
 Owned and published by Innovayse. The domain registrar [REG.RU](https://www.reg.ru) for
 [Hostpanel](https://github.com/innovayse/hostpanel), as an installable registrar plugin. It talks to REG.API 2 and is
-built only against the published [`Hostpanel.Sdk`](https://www.nuget.org/packages/Hostpanel.Sdk) package (pinned to 3.16.0);
+built only against the published [`Hostpanel.Sdk`](https://www.nuget.org/packages/Hostpanel.Sdk) package (pinned to 3.17.0);
 it does not reference the host. The plugin licence is the one of the host (`AGPL-3.0-or-later`).
 
 ## What it does
@@ -135,14 +135,20 @@ REG.RU requires a company for every role. For a person the plugin writes `Privat
 individual in its own examples, and reads that value back as no organisation. A role the host has no contact for takes the
 registrant. A field with no value is left out, so REG.RU names what is missing (`INVALID_CONTACTS` is `ContactInvalid`).
 
+The fields below are declared in the `domainFields` block of `plugin.json`, with texts in English, Russian and Armenian, so the
+host (0.11.0 and later) can ask for them in the order and contact forms and validate them with the SDK rules before it
+calls the plugin. Each set applies to a registration, a transfer and a change of contacts. The keys are the names of
+REG.API, passed back unchanged in `ExtendedAttributes`. `plugin.json` and the check of the plugin
+(`RegRuExtendedAttributes`) are kept in step by `PluginDomainFieldsTests`.
+
 A **Russian zone** (`.ru`, `.su`, `.рф`) takes one holder, a person or an organisation. The plugin sends the Latin name, the
 postal address with its city, the phone, the e-mail and the country from the SDK contact, and the Russian details the host
 carries in `ExtendedAttributes`, under the names REG.RU gives them:
 
 | Holder | Required | Optional |
 |---|---|---|
-| Person (the contact has no organisation) | `person_r` (the full name in Russian), `passport` (with the date and place of issue), `birth_date` (`DD.MM.YYYY`) | none |
-| Organisation (the contact has an organisation) | `org_r`, `code` (INN), `address_r` (it starts with the postal code), `address_r_city` | `kpp`, `ogrn` |
+| Person (the contact has no organisation) | `person_r` (the full name in Russian), `passport` (with the date and place of issue), `birth_date` (a date field: the host sends `yyyy-MM-dd`, the plugin sends `DD.MM.YYYY` to REG.RU) | none |
+| Organisation (the contact has an organisation) | `org_r`, `code` (INN, 10 or 12 digits), `address_r` (it starts with the postal code), `address_r_city` | `kpp`, `ogrn` |
 
 A missing required attribute is refused as `ContactInvalid` and an attribute with no field as `Other`, in both cases before
 anything is sent. The administrative, technical and billing contacts of a Russian zone are not sent, because REG.RU has no
@@ -157,10 +163,10 @@ and an attribute it has no field for is refused as `Other`.
 | `.us` | `RselnexusAppPurpose` (`P1` to `P5`), `RselnexusCategory` (`C11`, `C12`, `C21`, `C31`, `C32`) | none |
 | `.pro` | `pro_profession` | none |
 | `.lv`, `.ro` | none | `idnumber`, `vatid`, `registrant_type` (`individual` or `organization`) |
-| `.сайт` (`xn--80aswg`), `.онлайн` (`xn--80asehdb`) | `first_name_r`, `last_name_r`, `company_r`, `city_r`, `addr_r` for each role, written `o_first_name_r`, `a_first_name_r`, `t_first_name_r`, `b_first_name_r` and so on, Cyrillic only | none |
+| `.сайт` (`xn--80aswg`), `.онлайн` (`xn--80asehdb`) (not declared, refused) | `first_name_r`, `last_name_r`, `company_r`, `city_r`, `addr_r` for each role, written `o_first_name_r`, `a_first_name_r`, `t_first_name_r`, `b_first_name_r` and so on, Cyrillic only | none |
 | `.kz` and every zone under it (`com.kz`, `org.kz`) | `srvloc_state`, `srvloc_city`, `srvloc_street` (the address of the server), `reg_purpose` | none |
 | `.jobs` | `company_url`, `ind_classification`, `hra_name`, `job_title`, `admin_type` | none |
-| `.es` | `es_form_juridica`, `es_identificacion`, `es_tipo_identificacion` for each role, written `o_es_form_juridica` and so on | none |
+| `.es` (not declared, refused) | `es_form_juridica`, `es_identificacion`, `es_tipo_identificacion` for each role, written `o_es_form_juridica` and so on | none |
 
 Not modelled, so REG.RU decides: the Russian geographic and legacy zones (`.москва`, `.moscow`, `.дети`, `.tatar`, `.ru.net`,
 `.com.ru`, `.msk.ru`, `.spb.ru` and the other geodomains), whose order takes `*_ru` and passport fields of its own, the zones
@@ -265,9 +271,13 @@ open until a live account shows them.
 8. **Prices.** The one year reading of `reg_price` and `renew_price`, and a transfer costing the renewal price, follow the
    public price list and the terms of REG.RU, not a live order. The function `domain/check` is listed for partner accounts;
    a customer account may be refused it as `AccessDenied`.
-9. **Registry data of the zone families.** How the host collects the Russian details of a holder, and the registry data of
-   the zones above, and puts them in `ExtendedAttributes`, is for the host; the plugin only passes them on. The values are
-   not validated beyond being present, REG.RU checks them.
+9. **Registry data of the zone families.** The plugin declares the fields in `domainFields` (see Contacts) and the host
+   collects them and puts them in `ExtendedAttributes`. The plugin checks only that the required ones are present and that
+   no other is sent; REG.RU checks the values, apart from what the host's rules on a declared field already check (the
+   format of the INN, the date format, the allowed options). The per-role zones (`.сайт`, `.онлайн`, `.es`) are not
+   declared, so the host asks for nothing there and the order is refused. A geographic Russian zone or a second level
+   zone such as `.com.ru` or `.co.us` is covered by the declared suffix (`ru`, `us`), so a host asks for its fields,
+   and the plugin then refuses the order, because REG.RU takes other fields there.
 10. **Identification through Gosuslugi.** From 1 September 2026 REG.RU refuses operations with `.ru`, `.su` and `.рф`
     domains until the holder is identified (`ESIA_IDENTIFICATION_REQUIRED`). The plugin answers that as `AccessDenied`; the
     identification is made in the REG.RU account.
