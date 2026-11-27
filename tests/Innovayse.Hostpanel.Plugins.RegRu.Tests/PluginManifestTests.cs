@@ -50,7 +50,7 @@ public sealed partial class PluginManifestTests
         manifest.Id.Should().Be(RegRuRegistrarPlugin.PluginId);
         manifest.Type.Should().Be(PluginType.Registrar);
         manifest.Author.Should().Be("Innovayse");
-        manifest.Version.Should().Be("1.1.0");
+        manifest.Version.Should().Be("1.1.1");
         manifest.SdkVersion.Should().Be("1.0", "the host accepts exactly this manifest level today");
     }
 
