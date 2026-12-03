@@ -4,6 +4,15 @@ All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the plugin follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.2.0]
+
+### Changed
+
+- Built on `Hostpanel.Sdk` 3.19.0 from nuget.org, pinned as `[3.19.0]`, and `sdkPackageVersion` in `plugin.json` names it.
+- Asks for Hostpanel 0.12.0, the first host release that ships SDK 3.19.0.
+
 ## [1.1.1]
 
 ### Fixed
