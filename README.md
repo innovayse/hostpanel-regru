@@ -7,7 +7,7 @@
 
 Owned and published by Innovayse. The domain registrar [REG.RU](https://www.reg.ru) for
 [Hostpanel](https://github.com/innovayse/hostpanel), as an installable registrar plugin. It talks to REG.API 2 and is
-built only against the published [`Hostpanel.Sdk`](https://www.nuget.org/packages/Hostpanel.Sdk) package (pinned to 3.17.1);
+built only against the published [`Hostpanel.Sdk`](https://www.nuget.org/packages/Hostpanel.Sdk) package (pinned to 3.19.0);
 it does not reference the host. The plugin licence is the one of the host (`AGPL-3.0-or-later`).
 
 ## What it does
@@ -136,7 +136,7 @@ individual in its own examples, and reads that value back as no organisation. A 
 registrant. A field with no value is left out, so REG.RU names what is missing (`INVALID_CONTACTS` is `ContactInvalid`).
 
 The fields below are declared in the `domainFields` block of `plugin.json`, with texts in English, Russian and Armenian, so the
-host (0.10.0 and later) can ask for them in the order and contact forms and validate them with the SDK rules before it
+host (0.12.0 and later) can ask for them in the order and contact forms and validate them with the SDK rules before it
 calls the plugin. Each set applies to a registration, a transfer and a change of contacts. The keys are the names of
 REG.API, passed back unchanged in `ExtendedAttributes`. `plugin.json` and the check of the plugin
 (`RegRuExtendedAttributes`) are kept in step by `PluginDomainFieldsTests`.

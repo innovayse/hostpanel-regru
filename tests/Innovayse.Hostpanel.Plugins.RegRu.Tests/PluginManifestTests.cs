@@ -120,13 +120,13 @@ public sealed partial class PluginManifestTests
     }
 
     /// <summary>
-    /// The plugin is built on SDK 3.17.1, which Hostpanel ships from 0.10.0, so the manifest asks for that host:
+    /// The plugin is built on SDK 3.19.0, which Hostpanel ships from 0.12.0, so the manifest asks for that host:
     /// an older one cannot load the package, and the marketplace refuses a minimum below the host that ships the SDK.
     /// </summary>
     [Fact]
     public void Manifest_AsksForTheFirstHostThatShipsItsSdk()
     {
-        ManifestReader.Read().MinHostVersion.Should().Be("0.10.0");
+        ManifestReader.Read().MinHostVersion.Should().Be("0.12.0");
     }
 
     /// <summary>
@@ -140,7 +140,7 @@ public sealed partial class PluginManifestTests
 
         ManifestReader.Read().SdkPackageVersion.Should().Be($"{sdk.Major}.{sdk.Minor}.{sdk.Build}");
         ManifestReader.Read().SdkPackageVersion.Should().Be(PinnedSdkVersion());
-        ManifestReader.Read().SdkPackageVersion.Should().Be("3.17.1");
+        ManifestReader.Read().SdkPackageVersion.Should().Be("3.19.0");
     }
 
     /// <summary>
